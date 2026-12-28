@@ -16,3 +16,7 @@ __all__ += ["HybridKanClassifier", "HybridKanRegressor"]
 from .pruning import PrunedKanClassifier, PrunedKanRegressor
 
 __all__ += ["PrunedKanClassifier", "PrunedKanRegressor"]
+
+from .geometry import GeometryKanClassifier, GeometryKanRegressor
+
+__all__ += ["GeometryKanClassifier", "GeometryKanRegressor"]
