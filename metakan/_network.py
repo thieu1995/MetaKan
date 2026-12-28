@@ -13,13 +13,15 @@ class Spline:
         self.size = size
         self.width = size + 4
 
-    def __call__(self, x):
+    def splines(self, x):
         # Cardinal cubic splines have support [-2, 2] in knot units.
         u = (x.tanh().unsqueeze(-1) + 1) * (self.size / 2)
         centers = torch.arange(-1, self.size + 2, dtype=x.dtype)
         d = (u - centers).abs()
-        local = torch.where(d < 1, (4 - 6 * d.square() + 3 * d.pow(3)) / 6, (2 - d).relu().pow(3) / 6)
-        return torch.cat((local, F.silu(x).unsqueeze(-1)), dim=-1)
+        return torch.where(d < 1, (4 - 6 * d.square() + 3 * d.pow(3)) / 6, (2 - d).relu().pow(3) / 6)
+
+    def __call__(self, x):
+        return torch.cat((self.splines(x), F.silu(x).unsqueeze(-1)), dim=-1)
 
 
 class Gaussian:
@@ -108,7 +110,20 @@ class ReLUBump:
         return (4 * t.relu() * (1 - t).relu()).square()
 
 
+class BSRBF:
+    """Learn independent spline and Gaussian coefficients with one SiLU residual."""
+
+    def __init__(self, size):
+        self.spline = Spline(size)
+        self.gaussian = Gaussian(size)
+        self.width = self.spline.width + self.gaussian.width - 1
+
+    def __call__(self, x):
+        return torch.cat((self.spline.splines(x), self.gaussian(x)), dim=-1)
+
+
 BASES = {
+    "bsrbf": BSRBF,
     "relu": ReLUBump,
     "p1": P1,
     "spline": Spline,
