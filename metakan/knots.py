@@ -53,6 +53,10 @@ class _Knot(_Geometry):
         termination=None,
         random_state=None,
         alpha=0.1,
+        hidden_layers=(),
+        pretrain_epochs=40,
+        learning_rate=0.03,
+        validation_fraction=0.0,
     ):
         super().__init__(
             "spline",
@@ -65,6 +69,10 @@ class _Knot(_Geometry):
             termination,
             random_state,
             alpha,
+            hidden_layers,
+            pretrain_epochs,
+            learning_rate,
+            validation_fraction,
         )
 
     objective_type = KnotLoss
@@ -75,7 +83,8 @@ class _Knot(_Geometry):
         return super()._train(train, validation, rng)
 
     def _record_bases(self, bases):
-        self.grid_ = bases[0].grid.copy()
+        self.grids_ = tuple(b.grid.copy() for b in bases)
+        self.grid_ = self.grids_[0]
 
 
 class KnotKanRegressor(Regression, _Knot):
