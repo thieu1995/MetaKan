@@ -94,7 +94,22 @@ class P1:
         return F.pad(ramps, (1, 0), value=1) - F.pad(ramps, (0, 1))
 
 
+class ReLUBump:
+    """ReLU-KAN bumps spanning four intervals (k=3)."""
+
+    def __init__(self, size):
+        self.size = size
+        self.width = size + 3
+
+    def __call__(self, x):
+        u = (x.tanh().unsqueeze(-1) + 1) * (self.size / 2)
+        left = torch.arange(-3, self.size, dtype=x.dtype)
+        t = (u - left) / 4
+        return (4 * t.relu() * (1 - t).relu()).square()
+
+
 BASES = {
+    "relu": ReLUBump,
     "p1": P1,
     "spline": Spline,
     "rbf": Gaussian,
