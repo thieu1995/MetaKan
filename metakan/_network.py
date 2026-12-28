@@ -22,7 +22,20 @@ class Spline:
         return torch.cat((local, F.silu(x).unsqueeze(-1)), dim=-1)
 
 
-BASES = {"spline": Spline}
+class Gaussian:
+    """FastKAN-style radial basis with spacing-scaled Gaussian widths."""
+
+    def __init__(self, size):
+        self.size = size
+        self.width = size + 2
+
+    def __call__(self, x):
+        centers = torch.linspace(-1, 1, self.size + 1, dtype=x.dtype)
+        z = (x.tanh().unsqueeze(-1) - centers) * (self.size / 2)
+        return torch.cat((torch.exp(-z.square()), F.silu(x).unsqueeze(-1)), dim=-1)
+
+
+BASES = {"spline": Spline, "rbf": Gaussian}
 
 
 @dataclass(frozen=True)
