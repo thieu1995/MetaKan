@@ -30,9 +30,12 @@ class GeometryLoss:
     data: tuple
     alpha: float
 
-    def solve(self, candidate):
+    def make_basis(self, candidate):
         shift, log_scale = np.split(candidate, 2)
-        basis = WarpedBasis(self.net.basis, shift.copy(), np.exp(log_scale))
+        return WarpedBasis(self.net.basis, shift.copy(), np.exp(log_scale))
+
+    def solve(self, candidate):
+        basis = self.make_basis(candidate)
         x, y = self.data
         design = basis(torch.from_numpy(x)).flatten(1).numpy()
         if self.net.widths[-1] == 1:
@@ -65,17 +68,23 @@ class _Geometry(_Search):
                          bound, mode, n_workers, termination, random_state)
         self.alpha = alpha
 
+    def _objective(self, data):
+        return GeometryLoss(self.network_, data, self.alpha), 2 * self.n_features_in_
+
+    def _record_basis(self, basis):
+        self.shift_ = basis.shift.copy()
+        self.scale_ = basis.scale.copy()
+
     def _train(self, train, validation, rng):
         positive("bound", self.bound)
         positive("alpha", self.alpha)
         if self.bound > 10:
             raise ValueError("bound must not exceed 10 for log-scale search")
-        objective = GeometryLoss(self.network_, tuple(a.numpy() for a in train), self.alpha)
-        upper = np.full(2 * self.n_features_in_, self.bound, dtype=float)
+        objective, dim = self._objective(tuple(a.numpy() for a in train))
+        upper = np.full(dim, self.bound, dtype=float)
         best = minimize(self, objective, -upper, upper)
         self.network_, params = objective.solve(best)
-        self.shift_ = self.network_.basis.shift.copy()
-        self.scale_ = self.network_.basis.scale.copy()
+        self._record_basis(self.network_.basis)
         self.n_iter_ = len(self.search_curve_)
         return params
 
