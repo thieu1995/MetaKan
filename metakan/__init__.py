@@ -20,3 +20,7 @@ __all__ += ["PrunedKanClassifier", "PrunedKanRegressor"]
 from .geometry import GeometryKanClassifier, GeometryKanRegressor
 
 __all__ += ["GeometryKanClassifier", "GeometryKanRegressor"]
+
+from .selection import MhaKanTuner
+
+__all__ += ["MhaKanTuner"]
