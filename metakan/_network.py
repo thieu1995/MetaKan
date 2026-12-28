@@ -49,7 +49,19 @@ class Chebyshev:
         return torch.stack(terms[1:], dim=-1)
 
 
-BASES = {"spline": Spline, "rbf": Gaussian, "chebyshev": Chebyshev}
+class Fourier:
+    """Truncated real Fourier series in radians."""
+
+    def __init__(self, size):
+        self.size = size
+        self.width = 2 * size
+
+    def __call__(self, x):
+        phase = x.unsqueeze(-1) * torch.arange(1, self.size + 1, dtype=x.dtype)
+        return torch.cat((phase.sin(), phase.cos()), dim=-1)
+
+
+BASES = {"spline": Spline, "rbf": Gaussian, "chebyshev": Chebyshev, "fourier": Fourier}
 
 
 @dataclass(frozen=True)
