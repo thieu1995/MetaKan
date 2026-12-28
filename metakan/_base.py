@@ -53,12 +53,19 @@ class BaseKan(BaseEstimator):
             if not np.isfinite(y).all():
                 raise ValueError("y must be finite")
         positive_int("grid_size", self.grid_size)
-        if self.basis not in BASES:
-            raise ValueError(f"basis must be one of {tuple(BASES)}")
         for size in self.hidden_layers:
             positive_int("hidden layer width", size)
         widths = (X.shape[1], *self.hidden_layers, len(self.classes_) if classification else 1)
-        self.network_ = Network(widths, BASES[self.basis](self.grid_size))
+        names = self.basis if isinstance(self.basis, (list, tuple)) else (self.basis,)
+        if any(not isinstance(name, str) or name not in BASES for name in names):
+            raise ValueError(f"basis entries must be one of {tuple(BASES)}")
+        if isinstance(self.basis, str):
+            basis = BASES[self.basis](self.grid_size)
+        else:
+            if len(names) != len(widths) - 1:
+                raise ValueError("Provide one basis per hidden layer plus one for the output")
+            basis = tuple(BASES[name](self.grid_size) for name in names)
+        self.network_ = Network(widths, basis)
         self.n_parameters_ = self.network_.n_params
 
         rng = np.random.default_rng(self.random_state)

@@ -61,7 +61,27 @@ class Fourier:
         return torch.cat((phase.sin(), phase.cos()), dim=-1)
 
 
-BASES = {"spline": Spline, "rbf": Gaussian, "chebyshev": Chebyshev, "fourier": Fourier}
+class Legendre:
+    """Legendre P1 through PG evaluated by the three-term recurrence."""
+
+    def __init__(self, size):
+        self.width = size
+
+    def __call__(self, x):
+        z = x.tanh()
+        terms = [torch.ones_like(z), z]
+        for n in range(2, self.width + 1):
+            terms.append(((2 * n - 1) * z * terms[-1] - (n - 1) * terms[-2]) / n)
+        return torch.stack(terms[1:], dim=-1)
+
+
+BASES = {
+    "spline": Spline,
+    "rbf": Gaussian,
+    "chebyshev": Chebyshev,
+    "fourier": Fourier,
+    "legendre": Legendre,
+}
 
 
 @dataclass(frozen=True)
