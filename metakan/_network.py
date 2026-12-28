@@ -122,7 +122,38 @@ class BSRBF:
         return torch.cat((self.spline.splines(x), self.gaussian(x)), dim=-1)
 
 
+class Wavelet:
+    """Translated wavelets on a bounded grid with one spacing per scale."""
+
+    def __init__(self, size):
+        self.size = size
+        self.width = size + 1
+
+    def __call__(self, x):
+        centers = torch.linspace(-1, 1, self.width, dtype=x.dtype)
+        t = (x.tanh().unsqueeze(-1) - centers) * (self.size / 2)
+        return self.carrier(t) * torch.exp(-0.5 * t.square())
+
+
+class MexicanHat(Wavelet):
+    def carrier(self, t):
+        return 2 * (t.square() - 1) / (3**0.5 * torch.pi**0.25)
+
+
+class Morlet(Wavelet):
+    def carrier(self, t):
+        return torch.cos(5 * t)
+
+
+class GaussianDerivative(Wavelet):
+    def carrier(self, t):
+        return t
+
+
 BASES = {
+    "mexican_hat": MexicanHat,
+    "morlet": Morlet,
+    "dog": GaussianDerivative,
     "bsrbf": BSRBF,
     "relu": ReLUBump,
     "p1": P1,
