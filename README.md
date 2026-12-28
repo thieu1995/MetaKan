@@ -54,10 +54,33 @@ print(model.evaluate(X_test, y_test))
 | `HybridKanRegressor` | `HybridKanClassifier` | MEALPY initializes the weights, Adam refines them |
 | `PrunedKanRegressor` | `PrunedKanClassifier` | Adam fits a network, MEALPY selects whole edges |
 | `GeometryKanRegressor` | `GeometryKanClassifier` | MEALPY searches shifts and scales with an inner linear fit |
-| `KnotKanRegressor` | `KnotKanClassifier` | MEALPY searches nonuniform cubic grids with an inner linear fit |
+| `KnotKanRegressor` | `KnotKanClassifier` | MEALPY adjusts linear or cubic grids at each layer and refits the output |
 
-Choose `basis="spline"`, `"rbf"`, `"chebyshev"` or `"fourier"` for the first five rows.
-The last two rows are additive models with one KAN layer. Use hidden layers for interactions.
+## 🧩 Learn interactions across layers
+
+GeometryKAN and KnotKAN default to additive models. Set `hidden_layers=(6, 4)`
+for two hidden layers. Adam first learns the hidden coefficients. MEALPY then
+changes the edge geometry at every layer with those coefficients held fixed.
+Each candidate gets a fresh ridge or logistic output fit.
+
+```python
+from metakan import GeometryKanRegressor, KnotKanRegressor
+
+geometry = GeometryKanRegressor(
+    hidden_layers=(6, 4), basis=("legendre", "relu", "rbf"),
+    validation_fraction=0.2, pretrain_epochs=40, random_state=7,
+)
+knots = KnotKanRegressor(
+    hidden_layers=(6, 4), basis=("p1", "spline", "p1"),
+    grid_size=4, validation_fraction=0.2, random_state=7,
+)
+```
+
+Use one basis name for all layers, or one name per layer including the output.
+The first five methods support `spline`, `p1`, `rbf`, `bsrbf`, `chebyshev`,
+`legendre`, `fourier`, `relu`, `mexican_hat`, `morlet` and `dog`.
+KnotKAN supports `spline` and `p1`. See [the deep search study](docs/deep-search.md)
+for the fixed-grid control and results across three splits.
 
 ## 🔬 Cross-validation and pipelines
 
@@ -92,6 +115,8 @@ Keep the final test rows separate until selection is complete.
 - [Estimator API](docs/api.md) · [Research and implementation notes](docs/research.md)
 - [Regression and GridSearchCV](examples/regression.py) · [Classification and tuning](examples/classification.py)
 - [Compare six methods](examples/compare.py) · [Parallel execution](examples/parallel.py)
+- [Depth and pretraining](examples/deep_search.py) · [Mixed-layer classification](examples/mixed_layers.py)
+- [Paired cross-validation on Diabetes and Wine](examples/paired_cv.py)
 - [Change log](ChangeLog.md) · [GPLv3](LICENSE)
 
 ## 🧪 Development

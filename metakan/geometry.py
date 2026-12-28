@@ -69,10 +69,12 @@ class GeometryLoss:
         weights = torch.from_numpy(np.concatenate([self.hidden, coef.ravel(), bias]))
         return net, weights
 
-    def __call__(self, candidate):
-        net, weights = self.solve(candidate)
+    def score_loss(self, net, weights):
         data = tuple(torch.from_numpy(a) for a in (self.validation or self.data))
         return loss(net, weights, data).item()
+
+    def __call__(self, candidate):
+        return self.score_loss(*self.solve(candidate))
 
 
 class _Geometry(_Search):
@@ -152,11 +154,22 @@ class _Geometry(_Search):
             None if validation is None else tuple(a.numpy() for a in validation),
         )
         upper = np.full(sum(objective.block_sizes), self.bound, dtype=float)
+        reference = np.zeros_like(upper)
+        if self.optim is None:
+            # Matched control for measuring the benefit of geometry search.
+            self.network_, params = objective.solve(reference)
+            self.reference_fitness_ = self.selected_fitness_ = objective.score_loss(
+                self.network_, params
+            )
+            self._record_bases(self.network_.bases)
+            self.search_dim_ = self.n_iter_ = 0
+            self.search_curve_ = []
+            self.mode_ = self.n_workers_ = None
+            return params
         best = minimize(self, objective, -upper, upper)
         self.selected_fitness_ = self.best_fitness_
         if self.network_.hidden_size:
             # Protect the pretrained geometry against an unlucky population.
-            reference = np.zeros_like(best)
             self.reference_fitness_ = objective(reference)
             if self.reference_fitness_ < self.best_fitness_:
                 best = reference

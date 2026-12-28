@@ -74,3 +74,22 @@ def test_deep_process(cls):
     other = clone(model).set_params(mode="process", n_workers=2).fit(x, y)
     np.testing.assert_allclose(model.search_curve_, other.search_curve_)
     np.testing.assert_allclose(model.predict(x), other.predict(x))
+
+
+@pytest.mark.parametrize("cls", [KnotKanRegressor, GeometryKanRegressor])
+def test_control_and_validation_isolation(cls):
+    from sklearn.model_selection import train_test_split
+
+    x = np.random.default_rng(42).normal(size=(120, 2))
+    y = x[:, 0] * x[:, 1]
+    model = cls(hidden_layers=(4, 3), validation_fraction=0.25, **OPTIONS).fit(x, y)
+    control = clone(model).set_params(optim=None).fit(x, y)
+    assert control.n_iter_ == 0
+    assert control.selected_fitness_ == pytest.approx(model.reference_fitness_)
+    train, val = train_test_split(np.arange(len(y)), test_size=0.25, random_state=model.seed_)
+    score = np.mean((model.predict(x[val]) - y[val]) ** 2) / np.var(y[train])
+    assert score == pytest.approx(model.selected_fitness_)
+    y[val] += 500
+    other = clone(control).fit(x, y)
+    torch.testing.assert_close(control.params_, other.params_)
+    assert other.selected_fitness_ > control.selected_fitness_

@@ -15,14 +15,25 @@ An empty tuple for `hidden_layers` gives an additive model.
 | `MhaKanRegressor` / `MhaKanClassifier` | `hidden_layers=(4,)` | Network, search, bound |
 | `HybridKanRegressor` / `HybridKanClassifier` | `hidden_layers=(4,)` | Network, search, bound, Adam |
 | `PrunedKanRegressor` / `PrunedKanClassifier` | `hidden_layers=(8,), penalty=0.01` | Network, Adam, search |
-| `GeometryKanRegressor` / `GeometryKanClassifier` | One layer, `alpha=0.1` | Network without hidden layers, search, bound |
-| `KnotKanRegressor` / `KnotKanClassifier` | One cubic layer, `alpha=0.1` | Grid size, search, bound |
+| `GeometryKanRegressor` / `GeometryKanClassifier` | `hidden_layers=(), alpha=0.1` | Network, search, bound, pretraining |
+| `KnotKanRegressor` / `KnotKanClassifier` | `hidden_layers=(), alpha=0.1` | Linear or cubic network, search, bound, pretraining |
 
-**Network.** `basis="spline"` also accepts `"rbf"`, `"chebyshev"` and `"fourier"`.
+**Network.** `basis="spline"` also accepts `"p1"`, `"rbf"`, `"bsrbf"`, `"chebyshev"`,
+`"legendre"`, `"fourier"`, `"relu"`, `"mexican_hat"`, `"morlet"` and `"dog"`.
+Use a tuple of length `len(hidden_layers) + 1` to choose each layer separately.
+KnotKAN only accepts `"p1"` and `"spline"`, including mixtures of the two.
 `grid_size=5` sets the number of grid intervals, polynomial degree or harmonic
 count. It must be positive and at least two for knot search. `hidden_layers`
 is a sequence of positive widths. The [research notes](research.md) give the
 exact basis definitions and parameter counts.
+
+**Pretraining.** GeometryKAN and KnotKAN use `pretrain_epochs=40` full-batch Adam
+updates at `learning_rate=0.03` when hidden layers exist. Zero freezes the seeded
+random hidden coefficients. With `hidden_layers=()` pretraining is skipped.
+`validation_fraction=0.0` ranks candidates on training rows. A positive fraction
+reserves rows exclusively for ranking. Use `optim=None` for the fixed-geometry
+control with the same output solve. In this case `search_dim_` and `n_iter_`
+are zero, `search_curve_` is empty and `best_fitness_` is absent.
 
 **Adam.** `epochs=100`, `learning_rate=0.03` and `batch_size=None` use full batches.
 A positive smaller batch size enables shuffling each epoch. With
@@ -58,13 +69,15 @@ Pass a nonnegative integer for repeated experiments.
 | `seed_`, `n_train_`, `n_validation_` | Derived split/search seed and row counts |
 | `params_`, `n_parameters_` | Flat CPU tensor and number of coefficients and biases, excluding geometry and masks |
 | `loss_curve_`, `validation_curve_`, `best_epoch_` | Adam losses per epoch and selected epoch. Zero means the initial checkpoint |
-| `n_iter_` | Adam epochs if applicable, otherwise MEALPY iterations |
+| `n_iter_` | MEALPY iterations for geometry, knots and direct search. Adam epochs for the other predictors |
 | `search_dim_`, `search_curve_`, `best_fitness_` | Search dimension, best-so-far losses and minimum search loss before any refinement or dense fallback |
 | `mode_`, `n_workers_` | Effective MEALPY settings |
 | `edge_mask_`, `n_active_edges_` | Pruned model decisions ordered by layer, output and input |
 | `dense_fitness_`, `selected_fitness_` | Penalized loss before and after mask selection |
-| `shift_`, `scale_` | Geometry model parameters on standardized inputs |
-| `grid_` | Knot model grid with shape (features, grid_size + 1) on the tanh domain |
+| `pretrain_curve_` | Training losses from the temporary full network, one per pretraining epoch |
+| `reference_fitness_`, `selected_fitness_` | Deep fixed-geometry loss and final loss. Shallow search reports only the latter |
+| `shifts_`, `scales_` | GeometryKAN tuples of arrays, one per layer. `shift_` and `scale_` refer to the first layer |
+| `grids_` | KnotKAN tuple of grids, each shaped (layer input width, grid_size + 1) on the tanh domain. `grid_` refers to the first layer |
 
 ## Helpers
 

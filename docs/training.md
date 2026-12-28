@@ -36,9 +36,16 @@ compares to the initial parameters. It restores the lowest-loss checkpoint, incl
 epoch zero if needed. Pruning subsequently scores masks on training rows. The
 validation history describes the dense checkpoint before pruning.
 
+GeometryKAN and KnotKAN use the same split and training-only scaling.
+When `validation_fraction > 0`, only training rows enter pretraining and the
+ridge or logistic solve. The holdout ranks geometry candidates and the fixed-grid
+control. It never sets the pretraining duration. When the fraction is zero,
+the objective uses the training rows. Inspect `selected_fitness_` for the
+winning loss. Measure generalization on separate rows in either case.
+
 An upstream pipeline transformer has already seen the complete outer training fold
 when this internal split occurs. To isolate preprocessing from validation, leave
-`validation_fraction=0` and select `epochs` by CV over the complete pipeline.
+`validation_fraction=0` and select `epochs` or `pretrain_epochs` by CV over the complete pipeline.
 For grouped or chronological data, also disable the internal random split and pass
 an appropriate splitter such as `GroupKFold` or `TimeSeriesSplit` to the search.
 With `validation_fraction > 0` the final refit still reserves validation rows.

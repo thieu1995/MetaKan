@@ -2,6 +2,20 @@
 
 ## 0.0.1 · Initial release candidate
 
+### 🔬 Deep geometry and mixed layers
+
+- Extended both GeometryKAN and KnotKAN predictors to arbitrary hidden widths.
+  Their default `hidden_layers=()` preserves the additive setup.
+- Added full-batch Adam pretraining, seeded random hidden features at zero epochs,
+  optional validation ranking, and `optim=None` for a matched fixed-grid control.
+  Deep searches retain this control when it has a lower loss.
+- Added layer-wise shifts, scales and grids. The singular fitted attributes
+  continue to expose the input layer.
+- Added Legendre, P1, ReLU bump, BSRBF and three wavelet bases. Added per-layer
+  basis selection and nonuniform linear interpolation for KnotKAN.
+- Added a depth and pretraining experiment, a mixed-layer classification example, paired CV on Diabetes and Wine
+  and tests covering hidden features, solver isolation, CV and numerical references.
+
 ### 🧠 Networks
 
 - Added CPU, double-precision KAN layers with independent learned edge functions,
