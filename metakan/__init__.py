@@ -8,3 +8,7 @@ __all__ = ["KanClassifier", "KanRegressor"]
 from .search import MhaKanClassifier, MhaKanRegressor
 
 __all__ += ["MhaKanClassifier", "MhaKanRegressor"]
+
+from .hybrid import HybridKanClassifier, HybridKanRegressor
+
+__all__ += ["HybridKanClassifier", "HybridKanRegressor"]
