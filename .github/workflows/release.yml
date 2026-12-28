@@ -1,0 +1,65 @@
+name: Release and publish
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Require a release commit on main
+        run: git merge-base --is-ancestor HEAD origin/main
+
+  ci:
+    needs: verify
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: ci
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: distributions
+          path: dist
+      - uses: actions/download-artifact@v7
+        with:
+          name: documentation
+      - name: Publish GitHub release with packages and offline docs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "MetaKAN $GITHUB_REF_NAME" --notes-file ChangeLog.md \
+            dist/*.whl dist/*.tar.gz metakan-docs.zip
+
+  publish:
+    needs: release
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/metakan/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: distributions
+          path: dist
+      - name: Publish the verified distributions using PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1

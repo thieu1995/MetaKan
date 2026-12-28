@@ -17,6 +17,8 @@ def compare(X, y, geometry, knots, splitter, scoring):
         "random_state": 7,
     }
     budget = {"epoch": 3, "pop_size": 8}
+    # optim=None keeps identity warps. With matching seeds, the three models
+    # begin from the same pretrained hidden functions. Only the search differs.
     models = {
         "Fixed": geometry(optim=None, **options),
         "Geometry": geometry(optim_params=budget, **options),

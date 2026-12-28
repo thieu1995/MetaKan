@@ -10,6 +10,9 @@ def main():
     rng = np.random.default_rng(42)
     X = rng.uniform(-1, 1, (600, 2))
     y = X[:, 0] * X[:, 1] + rng.normal(0, 0.02, len(X))
+    # An additive model cannot represent x1*x2. Hidden units mix coordinates
+    # before the output expansion. See https://arxiv.org/abs/2007.13171 for
+    # the idea of fitting the output separately from nonlinear features.
     deep = (6, 4)
     budget = {"epoch": 3, "pop_size": 8}
     # These are prespecified comparisons. Test rows never select a geometry.

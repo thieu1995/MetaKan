@@ -11,6 +11,8 @@ def main():
     X = rng.uniform(-2, 2, size=(500, 2))
     y = np.sin(2 * X[:, 0]) + 0.3 * X[:, 1] ** 2 + rng.normal(0, 0.05, len(X))
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    # This signal is additive. Empty hidden_layers gives one edge per feature.
+    # GWO initializes the coefficients, then Adam refines them in each fold.
     model = HybridKanRegressor(
         hidden_layers=(),
         optim="OriginalGWO",
@@ -18,6 +20,8 @@ def main():
         epochs=100,
         random_state=42,
     )
+    # Compare every basis on identical folds. The negative scorer lets sklearn
+    # maximize a score while we minimize RMSE. The best model is refit for us.
     search = GridSearchCV(
         model,
         {"basis": ["spline", "rbf", "chebyshev", "fourier"]},

@@ -26,6 +26,8 @@ def main():
         "Geometry": GeometryKanRegressor(optim_params=budget),
         "Knots": KnotKanRegressor(optim_params=budget),
     }
+    # The comparator fills unset estimator seeds. Each model sees the same
+    # splits and the same two trial seeds. A score array has shape (2, 3).
     comparison = MhaKanComparator(
         models,
         cv=KFold(3, shuffle=True, random_state=7),
@@ -36,6 +38,8 @@ def main():
     comparison.fit(X_train, y_train)
     for name, scores in comparison.scores_.items():
         print(f"{name:10s} CV MAE {-scores.mean():.3f} (SD {scores.std():.3f})")
+    # Unlike the tuner, the comparator produces a ranking. Refit the winner
+    # before using the held-out rows. Negating the CV scores above recovers MAE.
     chosen = models[comparison.best_name_].set_params(random_state=42).fit(X_train, y_train)
     print(comparison.best_name_, "test", chosen.evaluate(X_test, y_test))
 

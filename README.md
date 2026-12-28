@@ -1,24 +1,28 @@
-# MetaKan
+# MetaKAN
 
+[![PyPI](https://img.shields.io/pypi/v/metakan)](https://pypi.org/project/metakan/)
+[![Documentation](https://readthedocs.org/projects/metakan/badge/?version=latest)](https://metakan.readthedocs.io/en/latest/)
 ![Version](https://img.shields.io/badge/version-0.0.1-00695c)
 ![Python](https://img.shields.io/badge/python-3.8%2B-3776AB?logo=python&logoColor=white)
-[![CI](https://github.com/thieu1995/MetaKan/actions/workflows/ci.yml/badge.svg?branch=dev%2F0.0.1)](https://github.com/thieu1995/MetaKan/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/license-GPLv3-blue)](https://github.com/thieu1995/MetaKan/blob/dev/0.0.1/LICENSE)
+[![CI](https://github.com/thieu1995/MetaKan/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thieu1995/MetaKan/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/thieu1995/MetaKan/blob/main/LICENSE)
 [![scikit-learn](https://img.shields.io/badge/API-scikit--learn-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 
-**MetaKan** trains Kolmogorov–Arnold networks for tabular regression and classification.
+**MetaKAN** trains Kolmogorov–Arnold networks for tabular regression and classification.
 Each edge learns a function. With MEALPY you can optimize its coefficients, select entire
 edges, move spline knots or tune a complete scikit-learn pipeline.
 
 ## 📦 Install
 
-From a checkout of the development branch, run the following in a fresh Python environment.
+Install from PyPI in a fresh Python environment.
 
 ```bash
-git clone --branch dev/0.0.1 https://github.com/thieu1995/MetaKan.git
-cd MetaKan
-python -m pip install .
+python -m pip install metakan
 ```
+
+[Read the documentation](https://metakan.readthedocs.io/en/latest/) or
+[start with the first downloadable example](https://metakan.readthedocs.io/en/latest/tutorials/01_gradient.html).
+The [examples directory](https://github.com/thieu1995/MetaKan/blob/main/examples/README.md) maps each estimator to a complete script.
 
 This version uses CPU PyTorch, NumPy, SciPy, scikit-learn, MEALPY and PerMetrics.
 It supports dense numeric inputs, single-target regression, binary classification and
@@ -79,7 +83,7 @@ knots = KnotKanRegressor(
 Use one basis name for all layers, or one name per layer including the output.
 The first five methods support `spline`, `p1`, `rbf`, `bsrbf`, `chebyshev`,
 `legendre`, `fourier`, `relu`, `mexican_hat`, `morlet` and `dog`.
-KnotKAN supports `spline` and `p1`. See [the deep search study](docs/deep-search.md)
+KnotKAN supports `spline` and `p1`. See [the deep search study](https://github.com/thieu1995/MetaKan/blob/main/docs/deep-search.md)
 for the fixed-grid control and results across three splits.
 
 ## 🔬 Cross-validation and pipelines
@@ -111,22 +115,43 @@ Keep the final test rows separate until selection is complete.
 
 ## 📚 Guides and examples
 
-- [Training, seeds and parallel execution](docs/training.md)
-- [Estimator API](docs/api.md) · [Research and implementation notes](docs/research.md)
-- [Regression and GridSearchCV](examples/regression.py) · [Classification and tuning](examples/classification.py)
-- [Compare six methods](examples/compare.py) · [Parallel execution](examples/parallel.py)
-- [Depth and pretraining](examples/deep_search.py) · [Mixed-layer classification](examples/mixed_layers.py)
-- [Paired cross-validation on Diabetes and Wine](examples/paired_cv.py)
-- [Change log](ChangeLog.md) · [GPLv3](LICENSE)
+- [Training, seeds and parallel execution](https://github.com/thieu1995/MetaKan/blob/main/docs/training.md)
+- [Estimator API](https://github.com/thieu1995/MetaKan/blob/main/docs/api.md) · [Research and implementation notes](https://github.com/thieu1995/MetaKan/blob/main/docs/research.md)
+- [Regression and GridSearchCV](https://github.com/thieu1995/MetaKan/blob/main/examples/regression.py) · [Classification and tuning](https://github.com/thieu1995/MetaKan/blob/main/examples/classification.py)
+- [Compare six methods](https://github.com/thieu1995/MetaKan/blob/main/examples/compare.py) · [Parallel execution](https://github.com/thieu1995/MetaKan/blob/main/examples/parallel.py)
+- [Depth and pretraining](https://github.com/thieu1995/MetaKan/blob/main/examples/deep_search.py) · [Mixed-layer classification](https://github.com/thieu1995/MetaKan/blob/main/examples/mixed_layers.py)
+- [Paired cross-validation on Diabetes and Wine](https://github.com/thieu1995/MetaKan/blob/main/examples/paired_cv.py)
+- [Change log](https://github.com/thieu1995/MetaKan/blob/main/ChangeLog.md) · [MIT](https://github.com/thieu1995/MetaKan/blob/main/LICENSE)
+
+## 📖 Citation
+
+If you use MetaKAN in research, cite the [software release](https://github.com/thieu1995/MetaKan/blob/main/CITATION.cff).
+
+```bibtex
+@software{metakan2026,
+  author  = {Van Thieu, Nguyen},
+  title   = {{MetaKAN}: A Metaheuristic-Powered Framework for Hyperparameter Optimization of Kolmogorov–Arnold Networks},
+  year    = {2026},
+  version = {0.0.1},
+  url     = {https://github.com/thieu1995/MetaKan/releases/tag/v0.0.1}
+}
+```
 
 ## 🧪 Development
+
+Clone the [repository](https://github.com/thieu1995/MetaKan) and run these commands
+from the repository root. Building the docs locally requires Python 3.12.
+
+
 
 ```bash
 python -m pip install -e ".[test]" build
 python -m pytest -q
 python -m build
+python -m pip install -r docs/requirements.txt
+python -m sphinx -n -W -b html docs docs/_build/html
 ```
 
 When reporting experiments, include the package version, data split, basis, grid size,
-network widths, seeds, solver settings and total compute. See the [research notes](docs/research.md)
+network widths, seeds, solver settings and total compute. See the [research notes](https://github.com/thieu1995/MetaKan/blob/main/docs/research.md)
 for primary references and differences from the published architectures.

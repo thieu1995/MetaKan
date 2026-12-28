@@ -1,6 +1,6 @@
 # Change log
 
-## 0.0.1 · Initial release candidate
+## 0.0.1 · 28 December 2026 · Initial release
 
 ### 🔬 Deep geometry and mixed layers
 
@@ -57,3 +57,11 @@
   seeds, process execution, serialization and numerical behavior.
 - Documented the research basis, departures from published models, a paired
   comparison on Diabetes and limits of the initial CPU implementation.
+
+### 📚 Documentation and distribution
+
+- Added 14 runnable tutorials covering all 15 public classes. The Sphinx site
+  renders the Python files directly and includes downloads and research links.
+- Added Read the Docs configuration, MIT license and a validated CITATION.cff.
+- Added CI for Python 3.8 through 3.14 and tag-based GitHub releases with an
+  offline documentation archive. PyPI receives the same checked wheel and sdist.

@@ -98,11 +98,11 @@ knot search improved mean R² by 0.0017. Geometry search kept the control twice
 and gave a lower mean R² by 0.0024. Three overlapping splits of one synthetic
 dataset cannot establish a general advantage. The methods also differ in
 compute. For a classification example with model selection across basis families,
-see [mixed_layers.py](../examples/mixed_layers.py).
+see [mixed_layers.py](tutorials/mixed_layers.md).
 
 ## Paired cross-validation on tabular data
 
-[paired_cv.py](../examples/paired_cv.py) holds both hidden widths and all 40
+[paired_cv.py](tutorials/paired_cv.md) holds both hidden widths and all 40
 pretraining epochs fixed. It compares three models on identical five-fold splits
 of the raw scikit-learn Diabetes and Wine datasets. The folds use shuffle seed 42
 and stratification for Wine. Each fit uses seed 7, reserves 20% within the training

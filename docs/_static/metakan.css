@@ -1,0 +1,6 @@
+.sidebar-brand-text { font-weight: 700; letter-spacing: -.025em; }
+article h1, article h2 { letter-spacing: -.025em; }
+article p, article li { line-height: 1.65; }
+article table.docutils td { vertical-align: top; }
+article table.docutils th { background: var(--color-background-secondary); }
+article .highlight { border-radius: .45rem; }

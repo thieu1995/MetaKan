@@ -74,7 +74,7 @@ normalize the positive lengths to sum to two. Their cumulative sum starting from
 extend the boundary spacing for cubic Cox–de Boor evaluation. Different inputs
 have different grids. All outputs sharing an input reuse that grid. Linear P1
 edges interpolate directly between adjacent nodes on the same ordered grid.
-See [the SciPy reference tests](../tests/test_knots.py) and the
+See [the SciPy reference tests](https://github.com/thieu1995/MetaKan/blob/main/tests/test_knots.py) and the
 [deep-layer study](deep-search.md).
 
 **Hyperparameters.** [PSO applied to temporal KANs](https://www.scitepress.org/Papers/2025/132431/132431.pdf)

@@ -12,6 +12,8 @@ from metakan import MhaKanClassifier
 def main():
     X, y = load_iris(return_X_y=True)
     X_train, X_test, y_train, y_test = train_test_split(X, y, stratify=y, random_state=1)
+    # Single may update immediately. Swarm evaluates a generation sequentially.
+    # Thread and process parallelize evaluations. Only those two need workers.
     modes = ["single", "swarm", "thread"]
     if (os.cpu_count() or 1) >= 3:
         modes.append("process")
@@ -28,6 +30,7 @@ def main():
         ).fit(X_train, y_train)
         results[mode] = model.predict_proba(X_test)
         print(mode, model.evaluate(X_test, y_test))
+    # This equivalence check is specific to the seeded GWO configuration here.
     for mode in modes[2:]:
         np.testing.assert_allclose(results[mode], results["swarm"])
 

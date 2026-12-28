@@ -6,9 +6,9 @@ build-backend = "hatchling.build"
 name = "metakan"
 version = "0.0.1"
 description = "Scikit-learn estimators for gradient and metaheuristic training of Kolmogorov–Arnold networks"
-authors = [{name = "Thieu"}]
+authors = [{name = "Nguyen Van Thieu"}]
 readme = "README.md"
-license = "GPL-3.0-only"
+license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.8"
 dependencies = [
@@ -23,9 +23,12 @@ test = ["pytest>=7"]
 [project.urls]
 Source = "https://github.com/thieu1995/MetaKan"
 Issues = "https://github.com/thieu1995/MetaKan/issues"
+Documentation = "https://metakan.readthedocs.io/en/latest/"
+Examples = "https://github.com/thieu1995/MetaKan/tree/main/examples"
+Changelog = "https://github.com/thieu1995/MetaKan/blob/main/ChangeLog.md"
 
 [tool.hatch.build.targets.sdist]
-include = ["metakan", "tests", "examples", "docs", "README.md", "ChangeLog.md", "LICENSE"]
+include = ["metakan", "tests", "examples", "docs", "README.md", "ChangeLog.md", "CITATION.cff", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

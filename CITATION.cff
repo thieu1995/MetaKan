@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use MetaKAN, please cite this software release."
+type: software
+title: "MetaKAN: A Metaheuristic-Powered Framework for Hyperparameter Optimization of Kolmogorov–Arnold Networks"
+authors:
+  - family-names: "Van Thieu"
+    given-names: "Nguyen"
+    orcid: "https://orcid.org/0000-0001-9994-8747"
+version: "0.0.1"
+date-released: 2026-12-28
+license: MIT
+repository-code: "https://github.com/thieu1995/MetaKan"
+url: "https://github.com/thieu1995/MetaKan/releases/tag/v0.0.1"
+keywords:
+  - Kolmogorov-Arnold networks
+  - metaheuristics
+  - hyperparameter optimization
+  - scikit-learn

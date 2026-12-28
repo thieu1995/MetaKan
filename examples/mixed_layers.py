@@ -21,6 +21,9 @@ def main():
     geometry = GeometryKanClassifier(**options)
     knots = KnotKanClassifier(**options)
     pipe = Pipeline([("scale", DataTransformer("power")), ("kan", geometry)])
+    # Two dictionaries keep incompatible basis choices away from KnotKAN.
+    # Wavelets follow https://arxiv.org/abs/2405.12832 and the P1 grid uses
+    # piecewise linear interpolation https://arxiv.org/abs/2410.03801.
     grid = [
         {
             "kan": [geometry],

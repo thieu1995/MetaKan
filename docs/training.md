@@ -79,7 +79,7 @@ versions and different CPU math libraries can affect reproducibility.
 
 `OriginalGWO` supports these modes. `OriginalPSO` rejects thread/process requests
 in MetaKan because MEALPY marks it as sequential. Algorithm-specific updates can
-differ between single and swarm. The [parallel example](../examples/parallel.py)
+differ between single and swarm. The [parallel example](tutorials/parallel.md)
 checks swarm, thread and process predictions with a fixed GWO configuration.
 
 - Use `if __name__ == "__main__":` around process-mode entry points. Run a script
