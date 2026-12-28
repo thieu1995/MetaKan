@@ -40,7 +40,9 @@ class GeometryLoss:
             coef = linear.coef_
             bias = np.atleast_1d(linear.intercept_)
         else:
-            linear = LogisticRegression(C=1 / self.alpha, solver="lbfgs", max_iter=500).fit(design, y)
+            # scikit-learn 1.10 added alpha as the reciprocal of C.
+            reg = {"alpha": self.alpha} if "alpha" in LogisticRegression().get_params() else {"C": 1 / self.alpha}
+            linear = LogisticRegression(solver="lbfgs", max_iter=500, **reg).fit(design, y)
             coef, bias = linear.coef_, linear.intercept_
             if len(bias) == 1:
                 # A binary logistic model returns one log-odds vector.

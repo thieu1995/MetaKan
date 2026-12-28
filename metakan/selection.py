@@ -114,3 +114,39 @@ class MhaKanTuner(MetaEstimatorMixin, BaseEstimator):
     def score(self, X, y):
         check_is_fitted(self, "best_estimator_")
         return self.scorer_(self.best_estimator_, X, y)
+
+
+class MhaKanComparator(BaseEstimator):
+    """Evaluate named estimators on identical CV folds across seeded trials."""
+
+    def __init__(self, estimators, cv=3, scoring=None, n_trials=1, random_state=None):
+        self.estimators = estimators
+        self.cv = cv
+        self.scoring = scoring
+        self.n_trials = n_trials
+        self.random_state = random_state
+
+    def fit(self, X, y, groups=None):
+        from ._base import positive_int
+
+        positive_int("n_trials", self.n_trials)
+        if not self.estimators:
+            raise ValueError("Provide a mapping of names to estimators")
+        tasks = {is_classifier(est) for est in self.estimators.values()}
+        if len(tasks) != 1:
+            raise ValueError("Compare only estimators for the same task")
+        cv = check_cv(self.cv, y, classifier=tasks.pop())
+        splits = list(cv.split(X, y, groups))
+        rng = np.random.default_rng(self.random_state)
+        self.seeds_ = [int(s) for s in rng.integers(2**31, size=self.n_trials)]
+        self.scores_ = {}
+        for name, estimator in self.estimators.items():
+            self.scores_[name] = np.array([
+                cross_val_score(_seeded(estimator, seed), X, y, cv=splits, scoring=self.scoring,
+                                n_jobs=1, error_score="raise") for seed in self.seeds_
+            ])
+            if not np.isfinite(self.scores_[name]).all():
+                raise ValueError(f"Non-finite CV score for {name}")
+        self.mean_scores_ = {k: float(v.mean()) for k, v in self.scores_.items()}
+        self.best_name_ = max(self.mean_scores_, key=self.mean_scores_.get)
+        return self
