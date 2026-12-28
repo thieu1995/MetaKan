@@ -70,8 +70,14 @@ class Network:
     basis: object
 
     @property
+    def bases(self):
+        if isinstance(self.basis, tuple):
+            return self.basis
+        return (self.basis,) * (len(self.widths) - 1)
+
+    @property
     def shapes(self):
-        return [(out, inp, self.basis.width) for inp, out in zip(self.widths, self.widths[1:])]
+        return [(out, inp, b.width) for inp, out, b in zip(self.widths, self.widths[1:], self.bases)]
 
     @property
     def n_params(self):
@@ -84,14 +90,25 @@ class Network:
             weights.extend((torch.from_numpy(coeff), torch.zeros(out, dtype=torch.float64)))
         return torch.cat(weights)
 
-    def __call__(self, x, params):
+    @property
+    def hidden_size(self):
+        return sum(out * (inp * width + 1) for out, inp, width in self.shapes[:-1])
+
+    def design(self, x, hidden):
+        """Expand the last layer's inputs after applying all hidden KAN layers."""
         offset = 0
-        for out, inp, width in self.shapes:
+        for basis, (out, inp, width) in zip(self.bases, self.shapes[:-1]):
             stop = offset + out * inp * width
-            weights = params[offset:stop].view(out, inp * width)
-            x = F.linear(self.basis(x).flatten(1), weights, params[stop : stop + out])
+            weights = hidden[offset:stop].view(out, inp * width)
+            x = F.linear(basis(x).flatten(1), weights, hidden[stop : stop + out])
             offset = stop + out
-        return x
+        return self.bases[-1](x).flatten(1)
+
+    def __call__(self, x, params):
+        out = self.widths[-1]
+        offset = self.hidden_size
+        design = self.design(x, params[:offset])
+        return F.linear(design, params[offset:-out].view(out, -1), params[-out:])
 
 
 def loss(net, params, data):

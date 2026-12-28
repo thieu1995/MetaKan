@@ -33,8 +33,12 @@ class AdaptiveSpline:
 
 
 class KnotLoss(GeometryLoss):
-    def make_basis(self, candidate):
-        return AdaptiveSpline(candidate.reshape(self.net.widths[0], -1))
+    @property
+    def block_sizes(self):
+        return [(self.net.basis.size - 1) * n for n in self.net.widths[:-1]]
+
+    def make_basis(self, base, block):
+        return AdaptiveSpline(block.reshape(-1, base.size - 1))
 
 
 class _Knot(_Geometry):
@@ -63,13 +67,15 @@ class _Knot(_Geometry):
             alpha,
         )
 
-    def _objective(self, data):
+    objective_type = KnotLoss
+
+    def _train(self, train, validation, rng):
         if self.grid_size < 2:
             raise ValueError("Knot search requires grid_size >= 2")
-        return KnotLoss(self.network_, data, self.alpha), (self.grid_size - 1) * self.n_features_in_
+        return super()._train(train, validation, rng)
 
-    def _record_basis(self, basis):
-        self.grid_ = basis.grid.copy()
+    def _record_bases(self, bases):
+        self.grid_ = bases[0].grid.copy()
 
 
 class KnotKanRegressor(Regression, _Knot):

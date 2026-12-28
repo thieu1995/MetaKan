@@ -6,7 +6,26 @@ from ._base import BaseKan, Classification, Regression, positive, positive_int
 from ._network import loss
 
 
-def adam(model, params, train, validation, rng):
+def adam_steps(net, initial, train, rng, epochs, learning_rate, batch_size=None):
+    """Yield detached parameter views after each epoch. Clone to retain a checkpoint."""
+    params = initial.clone().requires_grad_()
+    optimizer = torch.optim.Adam([params], lr=learning_rate)
+    n = len(train[0])
+    size = batch_size or n
+    for epoch in range(1, epochs + 1):
+        order = rng.permutation(n) if size < n else None
+        for start in range(0, n, size):
+            batch = train if order is None else tuple(a[order[start : start + size]] for a in train)
+            optimizer.zero_grad()
+            loss(net, params, batch).backward()
+            optimizer.step()
+        current = loss(net, params.detach(), train)
+        if not torch.isfinite(current):
+            raise ValueError("Training diverged. Try a smaller learning_rate")
+        yield params.detach(), current.item()
+
+
+def adam(model, initial, train, validation, rng):
     positive_int("epochs", model.epochs)
     positive("learning_rate", model.learning_rate)
     if model.batch_size is not None:
@@ -15,41 +34,28 @@ def adam(model, params, train, validation, rng):
         positive_int("patience", model.patience)
         if validation is None:
             raise ValueError("patience requires a positive validation_fraction")
-    params = params.clone().requires_grad_()
-    optimizer = torch.optim.Adam([params], lr=model.learning_rate)
     net = model.network_
-    n = len(train[0])
-    size = model.batch_size or n
     model.loss_curve_ = []
     model.validation_curve_ = []
-    best = params.detach().clone()
+    best = initial.detach().clone()
     best_loss = float("inf")
     model.best_epoch_ = 0
     if validation is not None:
         best_loss = loss(net, best, validation).item()
-    for epoch in range(1, model.epochs + 1):
-        order = rng.permutation(n) if size < n else None
-        for start in range(0, n, size):
-            batch = train if order is None else tuple(a[order[start : start + size]] for a in train)
-            optimizer.zero_grad()
-            loss(net, params, batch).backward()
-            optimizer.step()
-        with torch.no_grad():
-            current = loss(net, params, train)
-            if not torch.isfinite(current):
-                raise ValueError("Training diverged. Try a smaller learning_rate")
-            model.loss_curve_.append(current.item())
-            if validation is None:
-                model.best_epoch_ = epoch
-                continue
-            score = loss(net, params, validation).item()
-            model.validation_curve_.append(score)
-            if score < best_loss:
-                best_loss = score
-                best = params.detach().clone()
-                model.best_epoch_ = epoch
-            elif model.patience and epoch - model.best_epoch_ >= model.patience:
-                break
+    steps = adam_steps(net, initial, train, rng, model.epochs, model.learning_rate, model.batch_size)
+    for epoch, (params, current) in enumerate(steps, 1):
+        model.loss_curve_.append(current)
+        if validation is None:
+            model.best_epoch_ = epoch
+            continue
+        score = loss(net, params, validation).item()
+        model.validation_curve_.append(score)
+        if score < best_loss:
+            best_loss = score
+            best = params.detach().clone()
+            model.best_epoch_ = epoch
+        elif model.patience and epoch - model.best_epoch_ >= model.patience:
+            break
     model.n_iter_ = len(model.loss_curve_)
     return params.detach() if validation is None else best
 
