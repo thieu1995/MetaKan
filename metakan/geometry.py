@@ -1,4 +1,5 @@
 """Optimize the location and scale of each input's basis family."""
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -6,7 +7,7 @@ import torch
 from sklearn.linear_model import LogisticRegression, Ridge
 
 from ._base import Classification, Regression, positive
-from ._network import loss, Network
+from ._network import Network, loss
 from .search import _Search, minimize
 
 
@@ -44,13 +45,17 @@ class GeometryLoss:
             bias = np.atleast_1d(linear.intercept_)
         else:
             # scikit-learn 1.10 added alpha as the reciprocal of C.
-            reg = {"alpha": self.alpha} if "alpha" in LogisticRegression().get_params() else {"C": 1 / self.alpha}
+            reg = (
+                {"alpha": self.alpha}
+                if "alpha" in LogisticRegression().get_params()
+                else {"C": 1 / self.alpha}
+            )
             linear = LogisticRegression(solver="lbfgs", max_iter=500, **reg).fit(design, y)
             coef, bias = linear.coef_, linear.intercept_
             if len(bias) == 1:
                 # A binary logistic model returns one log-odds vector.
                 coef = np.vstack([np.zeros_like(coef), coef])
-                bias = np.array([0., bias[0]])
+                bias = np.array([0.0, bias[0]])
         weights = torch.from_numpy(np.concatenate([coef.ravel(), bias]))
         return Network(self.net.widths, basis), weights
 
@@ -61,11 +66,22 @@ class GeometryLoss:
 
 
 class _Geometry(_Search):
-    def __init__(self, basis="spline", grid_size=5, optim="OriginalGWO",
-                 optim_params=None, bound=1.0, mode="single", n_workers=None,
-                 termination=None, random_state=None, alpha=0.1):
-        super().__init__((), basis, grid_size, optim, optim_params,
-                         bound, mode, n_workers, termination, random_state)
+    def __init__(
+        self,
+        basis="spline",
+        grid_size=5,
+        optim="OriginalGWO",
+        optim_params=None,
+        bound=1.0,
+        mode="single",
+        n_workers=None,
+        termination=None,
+        random_state=None,
+        alpha=0.1,
+    ):
+        super().__init__(
+            (), basis, grid_size, optim, optim_params, bound, mode, n_workers, termination, random_state
+        )
         self.alpha = alpha
 
     def _objective(self, data):

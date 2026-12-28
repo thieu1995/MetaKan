@@ -12,7 +12,7 @@ from metakan.knots import AdaptiveSpline
 
 def test_scipy_reference():
     x = torch.linspace(-20, 20, 300, dtype=torch.float64).reshape(-1, 2)
-    ratios = np.array([[0.5, 0.1, -1., 0.9], [3., -2., 0.7, -1.]])
+    ratios = np.array([[0.5, 0.1, -1.0, 0.9], [3.0, -2.0, 0.7, -1.0]])
     spline = AdaptiveSpline(ratios)
     actual = spline(x).numpy()
     for i, t in enumerate(spline.knots):

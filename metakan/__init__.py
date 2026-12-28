@@ -11,8 +11,19 @@ from .selection import MhaKanComparator, MhaKanTuner
 
 __version__ = "0.0.1"
 __all__ = [
-    "DataTransformer", "KanClassifier", "KanRegressor", "MhaKanClassifier", "MhaKanRegressor",
-    "HybridKanClassifier", "HybridKanRegressor", "PrunedKanClassifier", "PrunedKanRegressor",
-    "KnotKanClassifier", "KnotKanRegressor",
-    "GeometryKanClassifier", "GeometryKanRegressor", "MhaKanComparator", "MhaKanTuner",
+    "DataTransformer",
+    "GeometryKanClassifier",
+    "GeometryKanRegressor",
+    "HybridKanClassifier",
+    "HybridKanRegressor",
+    "KanClassifier",
+    "KanRegressor",
+    "KnotKanClassifier",
+    "KnotKanRegressor",
+    "MhaKanClassifier",
+    "MhaKanComparator",
+    "MhaKanRegressor",
+    "MhaKanTuner",
+    "PrunedKanClassifier",
+    "PrunedKanRegressor",
 ]

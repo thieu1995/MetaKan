@@ -1,4 +1,5 @@
 """Functional CPU KAN. Each candidate owns its parameter tensor."""
+
 from dataclasses import dataclass
 
 import torch
@@ -17,8 +18,7 @@ class Spline:
         u = (x.tanh().unsqueeze(-1) + 1) * (self.size / 2)
         centers = torch.arange(-1, self.size + 2, dtype=x.dtype)
         d = (u - centers).abs()
-        local = torch.where(d < 1, (4 - 6*d.square() + 3*d.pow(3)) / 6,
-                            (2 - d).relu().pow(3) / 6)
+        local = torch.where(d < 1, (4 - 6 * d.square() + 3 * d.pow(3)) / 6, (2 - d).relu().pow(3) / 6)
         return torch.cat((local, F.silu(x).unsqueeze(-1)), dim=-1)
 
 
@@ -89,7 +89,7 @@ class Network:
         for out, inp, width in self.shapes:
             stop = offset + out * inp * width
             weights = params[offset:stop].view(out, inp * width)
-            x = F.linear(self.basis(x).flatten(1), weights, params[stop:stop + out])
+            x = F.linear(self.basis(x).flatten(1), weights, params[stop : stop + out])
             offset = stop + out
         return x
 

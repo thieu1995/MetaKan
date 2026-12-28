@@ -1,4 +1,5 @@
 """Shared MEALPY adapter and derivative-free coefficient search."""
+
 from copy import deepcopy
 from dataclasses import dataclass
 
@@ -28,10 +29,19 @@ def minimize(model, objective, lower, upper):
     if not parallel and model.n_workers is not None:
         raise ValueError("n_workers only applies to thread or process mode")
 
-    problem = dict(bounds=FloatVar(lb=lower, ub=upper), minmax="min",
-                   obj_func=objective, log_to=None)
-    best = solver.solve(problem, seed=model.seed_, mode=model.mode,
-                        n_workers=model.n_workers, termination=deepcopy(model.termination))
+    problem = {
+        "bounds": FloatVar(lb=lower, ub=upper),
+        "minmax": "min",
+        "obj_func": objective,
+        "log_to": None,
+    }
+    best = solver.solve(
+        problem,
+        seed=model.seed_,
+        mode=model.mode,
+        n_workers=model.n_workers,
+        termination=deepcopy(model.termination),
+    )
     if not np.isfinite(best.target.fitness):
         raise ValueError("Search failed to find a finite solution")
     model.search_curve_ = list(solver.history.list_global_best_fit)
@@ -55,9 +65,19 @@ class WeightLoss:
 
 
 class _Search(BaseKan):
-    def __init__(self, hidden_layers=(4,), basis="spline", grid_size=5,
-                 optim="OriginalGWO", optim_params=None, bound=1.0,
-                 mode="single", n_workers=None, termination=None, random_state=None):
+    def __init__(
+        self,
+        hidden_layers=(4,),
+        basis="spline",
+        grid_size=5,
+        optim="OriginalGWO",
+        optim_params=None,
+        bound=1.0,
+        mode="single",
+        n_workers=None,
+        termination=None,
+        random_state=None,
+    ):
         self.hidden_layers = hidden_layers
         self.basis = basis
         self.grid_size = grid_size

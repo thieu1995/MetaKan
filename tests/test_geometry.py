@@ -6,13 +6,13 @@ from sklearn.metrics import log_loss
 
 from metakan import GeometryKanClassifier, GeometryKanRegressor
 
-PARAMS = dict(random_state=7, optim_params={"epoch": 1, "pop_size": 5})
+PARAMS = {"random_state": 7, "optim_params": {"epoch": 1, "pop_size": 5}}
 
 
 @pytest.mark.parametrize("basis", ["spline", "rbf", "chebyshev", "fourier"])
 def test_geometry(basis):
     x = np.random.default_rng(42).uniform(-1, 1, size=(100, 2))
-    y = np.sin(x[:, 0]) + x[:, 1]**2
+    y = np.sin(x[:, 0]) + x[:, 1] ** 2
     model = GeometryKanRegressor(basis=basis, **PARAMS).fit(x, y)
     assert model.search_dim_ == 4 < model.n_parameters_
     assert model.score(x, y) > 0.96

@@ -1,4 +1,5 @@
 """Shared scikit-learn fit and prediction protocol."""
+
 from numbers import Integral, Real
 
 import numpy as np
@@ -14,6 +15,7 @@ from ._network import BASES, Network
 try:
     from sklearn.utils.validation import validate_data
 except ImportError:  # scikit-learn < 1.6
+
     def validate_data(estimator, *args, **kwargs):
         return estimator._validate_data(*args, **kwargs)
 
@@ -67,8 +69,12 @@ class BaseKan(BaseEstimator):
         train = np.arange(len(y))
         valid = None
         if fraction:
-            train, valid = train_test_split(train, test_size=fraction, random_state=self.seed_,
-                                            stratify=y if classification else None)
+            train, valid = train_test_split(
+                train,
+                test_size=fraction,
+                random_state=self.seed_,
+                stratify=y if classification else None,
+            )
             if classification and len(np.unique(y[train])) != len(self.classes_):
                 raise ValueError("Training split must contain every class")
         self.n_train_ = len(train)

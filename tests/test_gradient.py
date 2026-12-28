@@ -40,8 +40,9 @@ def test_validation_and_seed():
     x = np.arange(120).reshape(-1, 2)
     y = x[:, 1] ** 2
     state = torch.random.get_rng_state()
-    model = KanRegressor(epochs=16, validation_fraction=0.25, patience=3,
-                         random_state=0, batch_size=10).fit(x, y)
+    model = KanRegressor(
+        epochs=16, validation_fraction=0.25, patience=3, random_state=0, batch_size=10
+    ).fit(x, y)
     train, val = train_test_split(np.arange(len(y)), test_size=0.25, random_state=model.seed_)
     np.testing.assert_allclose(model.scaler_.mean_, x[train].mean(axis=0))
     np.testing.assert_allclose(model.target_scaler_.mean_, y[train].mean())
@@ -64,8 +65,10 @@ def test_pipeline_grid_and_labels():
     assert model.evaluate(search.best_estimator_[0].transform(x), y)["AS"] > 0.9
 
 
-@pytest.mark.parametrize("kwargs", [{"epochs": 0}, {"grid_size": -1}, {"basis": "unknown"},
-                                    {"patience": 3}, {"hidden_layers": (0,)}])
+@pytest.mark.parametrize(
+    "kwargs",
+    [{"epochs": 0}, {"grid_size": -1}, {"basis": "unknown"}, {"patience": 3}, {"hidden_layers": (0,)}],
+)
 def test_bad_options(kwargs):
     with pytest.raises(ValueError):
         KanRegressor(**kwargs).fit([[1], [2]], [1, 2])

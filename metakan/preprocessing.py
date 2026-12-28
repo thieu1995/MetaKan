@@ -1,7 +1,16 @@
 """Composable, reversible scaling for scikit-learn pipelines."""
+
+from typing import ClassVar
+
 from sklearn.base import BaseEstimator, OneToOneFeatureMixin, TransformerMixin
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import MaxAbsScaler, MinMaxScaler, PowerTransformer, RobustScaler, StandardScaler
+from sklearn.preprocessing import (
+    MaxAbsScaler,
+    MinMaxScaler,
+    PowerTransformer,
+    RobustScaler,
+    StandardScaler,
+)
 from sklearn.utils.validation import check_is_fitted
 
 from ._base import validate_data
@@ -10,8 +19,13 @@ from ._base import validate_data
 class DataTransformer(OneToOneFeatureMixin, TransformerMixin, BaseEstimator):
     """Fit an ordered sequence of feature-wise scalers inside each CV fold."""
 
-    SCALERS = {"standard": StandardScaler, "minmax": MinMaxScaler, "maxabs": MaxAbsScaler,
-               "robust": RobustScaler, "power": PowerTransformer}
+    SCALERS: ClassVar[dict] = {
+        "standard": StandardScaler,
+        "minmax": MinMaxScaler,
+        "maxabs": MaxAbsScaler,
+        "robust": RobustScaler,
+        "power": PowerTransformer,
+    }
 
     def __init__(self, scaling_methods=("standard",), list_dict_paras=None):
         self.scaling_methods = scaling_methods

@@ -1,4 +1,5 @@
 """Structured KAN pruning. Each search variable controls a whole edge."""
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -24,7 +25,7 @@ class EdgeLoss:
         for out, inp, width in self.net.shapes:
             count = out * inp
             stop = p + count * width
-            params[p:stop].reshape(count, width)[~keep[e:e + count]] = 0
+            params[p:stop].reshape(count, width)[~keep[e : e + count]] = 0
             e += count
             p = stop + out  # preserve node biases
         return torch.from_numpy(params)
@@ -36,13 +37,35 @@ class EdgeLoss:
 
 
 class _Pruned(_Gradient):
-    def __init__(self, hidden_layers=(8,), basis="spline", grid_size=5,
-                 epochs=100, learning_rate=0.03, batch_size=None,
-                 validation_fraction=0.0, patience=None, random_state=None,
-                 optim="OriginalGWO", optim_params=None, mode="single", n_workers=None,
-                 termination=None, penalty=0.01):
-        super().__init__(hidden_layers, basis, grid_size, epochs, learning_rate,
-                         batch_size, validation_fraction, patience, random_state)
+    def __init__(
+        self,
+        hidden_layers=(8,),
+        basis="spline",
+        grid_size=5,
+        epochs=100,
+        learning_rate=0.03,
+        batch_size=None,
+        validation_fraction=0.0,
+        patience=None,
+        random_state=None,
+        optim="OriginalGWO",
+        optim_params=None,
+        mode="single",
+        n_workers=None,
+        termination=None,
+        penalty=0.01,
+    ):
+        super().__init__(
+            hidden_layers,
+            basis,
+            grid_size,
+            epochs,
+            learning_rate,
+            batch_size,
+            validation_fraction,
+            patience,
+            random_state,
+        )
         self.optim = optim
         self.optim_params = optim_params
         self.mode = mode
@@ -54,8 +77,7 @@ class _Pruned(_Gradient):
         if not np.isfinite(self.penalty) or self.penalty < 0:
             raise ValueError("penalty must be finite and nonnegative")
         dense = super()._train(train, validation, rng)
-        objective = EdgeLoss(self.network_, tuple(a.numpy() for a in train),
-                             dense.numpy(), self.penalty)
+        objective = EdgeLoss(self.network_, tuple(a.numpy() for a in train), dense.numpy(), self.penalty)
         edges = sum(out * inp for out, inp, _ in self.network_.shapes)
         full = np.ones(edges)
         best = minimize(self, objective, np.zeros(edges), full)

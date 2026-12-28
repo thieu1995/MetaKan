@@ -6,7 +6,7 @@ from metakan._network import Chebyshev
 
 
 def test_chebyshev():
-    z = torch.tensor([[-2., 0., 1.]], dtype=torch.float64)
+    z = torch.tensor([[-2.0, 0.0, 1.0]], dtype=torch.float64)
     expected = np.polynomial.chebyshev.chebvander(z.tanh().numpy(), 6)
     np.testing.assert_allclose(Chebyshev(6)(z), expected[..., 1:], atol=1e-14)
     x = np.linspace(-1, 1, 50)[:, None]

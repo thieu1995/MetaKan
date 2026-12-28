@@ -6,7 +6,7 @@ from metakan._network import Fourier
 
 
 def test_fourier():
-    z = torch.tensor([[0., 1., 2.]], dtype=torch.float64)
+    z = torch.tensor([[0.0, 1.0, 2.0]], dtype=torch.float64)
     torch.testing.assert_close(Fourier(4)(z), Fourier(4)(z + 2 * np.pi))
     assert Fourier(4)(z).shape == (1, 3, 8)
     x = np.linspace(-1, 1, 50)[:, None]

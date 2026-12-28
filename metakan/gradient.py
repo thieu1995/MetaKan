@@ -1,4 +1,5 @@
 """Adam training with local shuffling and optional validation checkpointing."""
+
 import torch
 
 from ._base import BaseKan, Classification, Regression, positive, positive_int
@@ -29,7 +30,7 @@ def adam(model, params, train, validation, rng):
     for epoch in range(1, model.epochs + 1):
         order = rng.permutation(n) if size < n else None
         for start in range(0, n, size):
-            batch = train if order is None else tuple(a[order[start:start + size]] for a in train)
+            batch = train if order is None else tuple(a[order[start : start + size]] for a in train)
             optimizer.zero_grad()
             loss(net, params, batch).backward()
             optimizer.step()
@@ -54,9 +55,18 @@ def adam(model, params, train, validation, rng):
 
 
 class _Gradient(BaseKan):
-    def __init__(self, hidden_layers=(8,), basis="spline", grid_size=5, epochs=100,
-                 learning_rate=0.03, batch_size=None, validation_fraction=0.0,
-                 patience=None, random_state=None):
+    def __init__(
+        self,
+        hidden_layers=(8,),
+        basis="spline",
+        grid_size=5,
+        epochs=100,
+        learning_rate=0.03,
+        batch_size=None,
+        validation_fraction=0.0,
+        patience=None,
+        random_state=None,
+    ):
         self.hidden_layers = hidden_layers
         self.basis = basis
         self.grid_size = grid_size

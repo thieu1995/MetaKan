@@ -1,4 +1,5 @@
 """Cross-validated, discrete MEALPY search with scikit-learn scoring."""
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -13,8 +14,11 @@ from .search import minimize
 
 def _seeded(estimator, seed):
     model = clone(estimator)
-    missing = {name: seed for name, value in model.get_params().items()
-               if name.split("__")[-1] == "random_state" and value is None}
+    missing = {
+        name: seed
+        for name, value in model.get_params().items()
+        if name.split("__")[-1] == "random_state" and value is None
+    }
     return model.set_params(**missing)
 
 
@@ -29,16 +33,25 @@ class CVLoss:
     seed: int
 
     def decode(self, position):
-        return {key: values[min(int(u * len(values)), len(values) - 1)]
-                for (key, values), u in zip(self.choices.items(), position)}
+        return {
+            key: values[min(int(u * len(values)), len(values) - 1)]
+            for (key, values), u in zip(self.choices.items(), position)
+        }
 
     def model(self, position):
         configured = clone(self.estimator).set_params(**self.decode(position))
         return _seeded(configured, self.seed)
 
     def scores(self, position):
-        values = cross_val_score(self.model(position), self.X, self.y, cv=self.splits,
-                                 scoring=self.scoring, error_score="raise", n_jobs=1)
+        values = cross_val_score(
+            self.model(position),
+            self.X,
+            self.y,
+            cv=self.splits,
+            scoring=self.scoring,
+            error_score="raise",
+            n_jobs=1,
+        )
         if not np.isfinite(values).all():
             raise ValueError("Non-finite CV score. Check the scorer and fold sizes.")
         return values
@@ -50,9 +63,19 @@ class CVLoss:
 class MhaKanTuner(MetaEstimatorMixin, BaseEstimator):
     """Choose from discrete parameter lists via mean CV score, then refit."""
 
-    def __init__(self, estimator, param_grid, cv=3, scoring=None, optim="OriginalGWO",
-                 optim_params=None, mode="single", n_workers=None, termination=None,
-                 random_state=None):
+    def __init__(
+        self,
+        estimator,
+        param_grid,
+        cv=3,
+        scoring=None,
+        optim="OriginalGWO",
+        optim_params=None,
+        mode="single",
+        n_workers=None,
+        termination=None,
+        random_state=None,
+    ):
         self.estimator = estimator
         self.param_grid = param_grid
         self.cv = cv
@@ -141,10 +164,20 @@ class MhaKanComparator(BaseEstimator):
         self.seeds_ = [int(s) for s in rng.integers(2**31, size=self.n_trials)]
         self.scores_ = {}
         for name, estimator in self.estimators.items():
-            self.scores_[name] = np.array([
-                cross_val_score(_seeded(estimator, seed), X, y, cv=splits, scoring=self.scoring,
-                                n_jobs=1, error_score="raise") for seed in self.seeds_
-            ])
+            self.scores_[name] = np.array(
+                [
+                    cross_val_score(
+                        _seeded(estimator, seed),
+                        X,
+                        y,
+                        cv=splits,
+                        scoring=self.scoring,
+                        n_jobs=1,
+                        error_score="raise",
+                    )
+                    for seed in self.seeds_
+                ]
+            )
             if not np.isfinite(self.scores_[name]).all():
                 raise ValueError(f"Non-finite CV score for {name}")
         self.mean_scores_ = {k: float(v.mean()) for k, v in self.scores_.items()}
