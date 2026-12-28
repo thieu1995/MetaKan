@@ -35,7 +35,21 @@ class Gaussian:
         return torch.cat((torch.exp(-z.square()), F.silu(x).unsqueeze(-1)), dim=-1)
 
 
-BASES = {"spline": Spline, "rbf": Gaussian}
+class Chebyshev:
+    """Chebyshev polynomials T1 through T_size. Bias supplies T0."""
+
+    def __init__(self, size):
+        self.width = size
+
+    def __call__(self, x):
+        z = x.tanh()
+        terms = [torch.ones_like(z), z]
+        for _ in range(2, self.width + 1):
+            terms.append(2 * z * terms[-1] - terms[-2])
+        return torch.stack(terms[1:], dim=-1)
+
+
+BASES = {"spline": Spline, "rbf": Gaussian, "chebyshev": Chebyshev}
 
 
 @dataclass(frozen=True)
