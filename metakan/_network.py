@@ -75,7 +75,27 @@ class Legendre:
         return torch.stack(terms[1:], dim=-1)
 
 
+class P1:
+    """Piecewise linear nodal functions on a uniform or learned partition."""
+
+    def __init__(self, size, grid=None):
+        self.size = size
+        self.width = size + 1
+        self.grid = grid
+
+    def __call__(self, x):
+        grid = (
+            torch.linspace(-1, 1, self.width, dtype=x.dtype)
+            if self.grid is None
+            else torch.from_numpy(self.grid)
+        )
+        ramps = (x.tanh().unsqueeze(-1) - grid[..., :-1]) / grid.diff()
+        ramps = ramps.clamp(0, 1)
+        return F.pad(ramps, (1, 0), value=1) - F.pad(ramps, (0, 1))
+
+
 BASES = {
+    "p1": P1,
     "spline": Spline,
     "rbf": Gaussian,
     "chebyshev": Chebyshev,
